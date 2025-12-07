@@ -1,0 +1,7 @@
+{
+  "name": "FaceDao AI",
+  "description": "结合古老面相学与现代计算机视觉的端侧AI面相分析引擎。",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
