@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AnalysisReport } from '../types';
 import { ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
-import { Share2, RefreshCw, Sparkles, ShieldCheck } from 'lucide-react';
+import { Share2, RefreshCw, Sparkles, ShieldCheck, X, Download } from 'lucide-react';
 
 interface ResultViewProps {
   report: AnalysisReport;
@@ -9,6 +9,12 @@ interface ResultViewProps {
 }
 
 const ResultView: React.FC<ResultViewProps> = ({ report, onReset }) => {
+  const [showShareModal, setShowShareModal] = useState(false);
+
+  // Get current URL for QR code, fallback to a demo URL if local
+  const currentUrl = window.location.href;
+  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(currentUrl)}&bgcolor=0f172a&color=d4af37`;
+
   return (
     <div className="w-full min-h-screen bg-mystic-dark text-white flex flex-col items-center p-4 md:p-8 animate-in fade-in duration-700">
       
@@ -86,18 +92,75 @@ const ResultView: React.FC<ResultViewProps> = ({ report, onReset }) => {
               <RefreshCw size={18} />
               <span>重新测算</span>
             </button>
-            <button className="flex-1 py-3 px-4 rounded-lg bg-mystic-gold text-black font-bold hover:bg-yellow-500 transition-colors flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(212,175,55,0.3)]">
+            <button 
+              onClick={() => setShowShareModal(true)}
+              className="flex-1 py-3 px-4 rounded-lg bg-mystic-gold text-black font-bold hover:bg-yellow-500 transition-colors flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(212,175,55,0.3)]"
+            >
               <Share2 size={18} />
-              <span>保存结果</span>
+              <span>结缘分享</span>
             </button>
           </div>
         </div>
-
       </div>
       
       <footer className="mt-12 text-center text-slate-600 text-[10px] max-w-md">
         <p>免责声明：本分析报告由AI基于面部几何特征与传统面相学数据库生成。内容仅供娱乐参考，不作为人生决策依据。</p>
       </footer>
+
+      {/* Share Modal (The "Poster") */}
+      {showShareModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm animate-in fade-in">
+          <div className="relative w-full max-w-sm bg-slate-900 border border-mystic-gold/50 rounded-2xl p-6 shadow-[0_0_50px_rgba(212,175,55,0.2)] flex flex-col items-center text-center">
+            
+            <button 
+              onClick={() => setShowShareModal(false)}
+              className="absolute top-4 right-4 text-slate-500 hover:text-white"
+            >
+              <X size={24} />
+            </button>
+
+            <div className="mb-2 text-mystic-gold font-serif text-2xl tracking-widest border-b border-mystic-gold/30 pb-2 w-full">
+              FACEDAO AI
+            </div>
+            
+            <div className="my-4 space-y-2">
+                <p className="text-slate-400 text-xs uppercase tracking-widest">解码对象</p>
+                <p className="text-white font-serif text-xl">有缘人</p>
+            </div>
+
+            <div className="flex items-center justify-center w-32 h-32 rounded-full border-4 border-mystic-gold/20 bg-slate-800 mb-6 relative">
+                 <div className="text-center">
+                     <span className="text-5xl font-serif text-mystic-gold">{report.score}</span>
+                     <p className="text-[10px] text-mystic-blue uppercase">潜能分</p>
+                 </div>
+            </div>
+
+            <div className="space-y-2 mb-6">
+                <p className="text-xl text-white font-serif">{report.title}</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                    {report.tags.slice(0, 3).map(tag => (
+                        <span key={tag} className="text-[10px] px-2 py-1 border border-slate-600 rounded text-slate-300">{tag}</span>
+                    ))}
+                </div>
+            </div>
+
+            {/* QR Code Section */}
+            <div className="bg-white p-2 rounded-lg mb-4">
+                <img src={qrCodeUrl} alt="Scan to Try" className="w-24 h-24" />
+            </div>
+            
+            <p className="text-slate-500 text-[10px] mb-4">
+                扫码开启 AI 面相解码
+            </p>
+
+            <div className="w-full bg-slate-800/50 rounded-lg p-3 flex items-center justify-center gap-2 text-mystic-blue text-xs animate-pulse">
+                <Download size={14} />
+                <span>请截图保存，分享至朋友圈</span>
+            </div>
+
+          </div>
+        </div>
+      )}
     </div>
   );
 };
